@@ -19,3 +19,14 @@ target
 #  and can be added to the global gitignore or merged into this file.  For a more nuclear
 #  option (not recommended) you can uncomment the following to ignore the entire idea folder.
 .idea/
+
+# Environment variables (contains sensitive data like AOC_SESSION and AOC_USER_AGENT)
+.env
+
+# Advent of Code inputs (personal puzzle inputs should not be shared)
+# Share your solutions code, don't share the original input files you downloaded:
+#   Per https://adventofcode.com/about -
+#       "...If you're posting a code repository somewhere,
+#       please don't include parts of Advent of Code like the puzzle text or your inputs..."
+input/**/*.txt
+!input/.gitkeep
