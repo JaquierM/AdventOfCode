@@ -4,6 +4,7 @@
 use anyhow::Result;
 
 // Import all detected year modules
+use crate::year2025;
 
 // Type alias for day registry entries
 type DayEntry = (&'static str, fn() -> Result<()>);
@@ -12,7 +13,9 @@ pub struct SolutionRegistry;
 
 // Helper: convert DAYS entries like ("01", solver) to Vec<u8>
 fn days_to_u8(days: &[DayEntry]) -> Vec<u8> {
-    days.iter().filter_map(|(d, _)| d.parse::<u8>().ok()).collect()
+    days.iter()
+        .filter_map(|(d, _)| d.parse::<u8>().ok())
+        .collect()
 }
 
 // Helper: find solver for a given day in a year's DAYS
@@ -24,16 +27,18 @@ fn find_solver(days: &[DayEntry], day: u8) -> Option<fn() -> Result<()>> {
 impl SolutionRegistry {
     pub fn get_solver(year: u16, day: u8) -> Option<fn() -> Result<()>> {
         match year {
+            2025 => find_solver(year2025::DAYS, day),
             _ => None,
         }
     }
 
     pub fn available_years() -> Vec<u16> {
-        vec![]
+        vec![2025]
     }
 
     pub fn available_days(year: u16) -> Vec<u8> {
         match year {
+            2025 => days_to_u8(year2025::DAYS),
             _ => vec![],
         }
     }
