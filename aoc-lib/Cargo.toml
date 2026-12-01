@@ -14,5 +14,5 @@ colored.workspace = true
 # regex.workspace = true
 # ahash.workspace = true
 # atoi.workspace = true
-# itertools.workspace = true
+itertools.workspace = true
 # once_cell.workspace = true
