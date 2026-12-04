@@ -5,7 +5,7 @@
 // - Register the day in `aoc-lib/src/yearYYYY/mod.rs` by:
 //     * adding `mod dayDD;` once,
 
-use anyhow::{anyhow, Context, Result};
+use anyhow::{Context, Result, anyhow};
 use std::fs;
 use std::path::PathBuf;
 

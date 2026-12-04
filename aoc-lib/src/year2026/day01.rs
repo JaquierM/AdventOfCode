@@ -29,7 +29,6 @@ fn solve_part1(input: &str) -> Result<impl std::fmt::Display> {
 
     input
         .lines()
-        .into_iter()
         .map(|line| line.parse::<i32>().unwrap())
         .for_each(|id| {
             let count = data.entry(id).or_insert(0);
@@ -40,7 +39,7 @@ fn solve_part1(input: &str) -> Result<impl std::fmt::Display> {
     let result = data
         .into_iter()
         .sorted_by(|a, b| Ord::cmp(&b.1, &a.1))
-				.take(3)
+        .take(3)
         .map(|a| {
             println!("{a:?}");
             a.0
@@ -57,7 +56,6 @@ fn solve_part2(input: &str) -> Result<impl std::fmt::Display> {
 
     input
         .lines()
-        .into_iter()
         .map(|line| line.parse::<i32>().unwrap())
         .for_each(|id| {
             let count = data.entry(id).or_insert(0);
@@ -68,8 +66,8 @@ fn solve_part2(input: &str) -> Result<impl std::fmt::Display> {
     let result = data
         .into_iter()
         .sorted_by(|a, b| Ord::cmp(&b.1, &a.1))
-				.rev()
-				.take(3)
+        .rev()
+        .take(3)
         .map(|a| {
             println!("{a:?}");
             a.0

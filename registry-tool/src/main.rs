@@ -43,7 +43,9 @@ fn scan_years() -> Result<Vec<u16>> {
     let src_dir = PathBuf::from("aoc-lib/src");
 
     if !src_dir.exists() {
-        anyhow::bail!("aoc-lib/src directory not found. Run this from the workspace root.");
+        anyhow::bail!(
+            "aoc-lib/src directory not found. Run this from the workspace root."
+        );
     }
 
     let mut years = Vec::new();

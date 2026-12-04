@@ -66,7 +66,7 @@ fn compute_part2(programe: &str) -> u32 {
 
         if let Some((dest, count, dist)) = farest {
             distance_travel += dist;
-            destination.insert(*dest, count-1);
+            destination.insert(*dest, count - 1);
         } else {
             break;
         }

@@ -69,7 +69,6 @@ pub fn solve() -> Result<()> {
 fn solve_part1(input: &str) -> Result<impl std::fmt::Display> {
     Ok(input
         .lines()
-        .into_iter()
         .map(move |data| Movement::from_str(data).expect("Invalid movement"))
         .fold(State::default(), move |state, movement| {
             let mut new_position = state.position + (movement.step % 100);
@@ -96,7 +95,6 @@ fn solve_part1(input: &str) -> Result<impl std::fmt::Display> {
 fn solve_part2(input: &str) -> Result<impl std::fmt::Display> {
     Ok(input
         .lines()
-        .into_iter()
         .map(move |data| Movement::from_str(data).expect("Invalid movement"))
         .fold(State::default(), move |state, movement| {
             let mut new_position = state.position + (movement.step % 100);

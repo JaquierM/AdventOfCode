@@ -1,5 +1,5 @@
 use aoc_lib::SolutionRegistry;
-use criterion::{black_box, criterion_group, criterion_main, Criterion};
+use criterion::{Criterion, black_box, criterion_group, criterion_main};
 
 fn bench_all_solutions(c: &mut Criterion) {
     // Benchmark all available years and days

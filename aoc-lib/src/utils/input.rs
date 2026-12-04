@@ -1,6 +1,6 @@
 // `aoc-lib/src/utils/input.rs`
 
-use anyhow::{anyhow, Context, Result};
+use anyhow::{Context, Result, anyhow};
 use std::path::PathBuf;
 
 // Get the path to an input file for a specific year and day
