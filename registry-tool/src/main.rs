@@ -60,14 +60,14 @@ fn scan_years() -> Result<Vec<u16>> {
             continue;
         }
 
-        if let Some(name) = path.file_name().and_then(|n| n.to_str()) {
-            if name.starts_with("year") && name.len() == 8 {
-                if let Ok(year) = name[4..].parse::<u16>() {
-                    // Verify mod.rs exists
-                    if path.join("mod.rs").exists() {
-                        years.push(year);
-                    }
-                }
+        if let Some(name) = path.file_name().and_then(|n| n.to_str())
+            && name.starts_with("year")
+            && name.len() == 8
+            && let Ok(year) = name[4..].parse::<u16>()
+        {
+            // Verify mod.rs exists
+            if path.join("mod.rs").exists() {
+                years.push(year);
             }
         }
     }

@@ -1,13 +1,13 @@
 // Auto-generated day stub. Do not delete solve()
 // Add you code to solve(), or implement other fn and call from solve().
 
-use std::collections::HashMap;
+use std::collections::HashSet;
 
 use crate::utils;
 use anyhow::Result;
-use itertools::{Itertools, merge};
+use itertools::Itertools;
 
-#[derive(Debug, PartialEq, Eq, PartialOrd, Hash)]
+#[derive(Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 struct Tree {
     x: usize, // line
     y: usize, // column
@@ -26,25 +26,37 @@ impl Tree {
         self.y == other.y
     }
 
-    pub fn distance(&self, other: &Tree) -> Option<usize> {
+    pub fn distance(&self, other: &Tree) -> Option<isize> {
         if self.same_column(other) {
-            Some(0)
+            Some((self.x as isize - other.x as isize).abs())
         } else if self.same_line(other) {
-            Some(0)
+            Some((self.y as isize - other.y as isize).abs())
         } else {
             None
         }
     }
 }
 
-#[derive(Debug, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
 struct Square<'a> {
-    trees: &'a [Tree],
+    trees: Vec<&'a Tree>,
 }
 
-impl Square<'_> {
-    pub fn contain(&self, tree: &Tree) -> bool {
-        self.trees.contains(tree)
+impl<'a> Square<'a> {
+    pub fn new(trees: Vec<&'a Tree>) -> Option<Square<'a>> {
+        let test: Vec<isize> = trees
+            .iter()
+            .permutations(2)
+            .filter_map(|t| t.first().unwrap().distance(t.last().unwrap()))
+            .collect();
+
+        if test.len() != 8 || test.iter().unique().count() != 1 {
+            None
+        } else {
+            Some(Self {
+                trees: trees.into_iter().sorted().collect(),
+            })
+        }
     }
 }
 
@@ -91,38 +103,61 @@ fn parse(input: &str) -> Vec<Tree> {
 }
 
 fn detect_square(forest: &[Tree]) -> Vec<Square<'_>> {
+    forest
+        .iter()
+        .permutations(4)
+        .filter_map(Square::new)
+        .unique()
+        .collect()
+}
+
+fn detect_square_v2(forest: &[Tree]) -> Vec<Square<'_>> {
+    let mut squares: Vec<Square> = Vec::new();
+    let mut fully_processed = HashSet::new();
+
     for tree in forest {
-        let possible_column_corner =
-            forest.iter().filter(|t| t.same_column(tree) && *t != tree);
-        let possible_line_corner =
-            forest.iter().filter(|t| t.same_line(tree) && *t != tree);
+        let test = forest
+            .iter()
+            .filter(|t| *t != tree && !fully_processed.contains(t))
+            .filter(|t| tree.same_line(t) || tree.same_column(t))
+            .into_group_map_by(|t| tree.distance(t));
+        let test2: Vec<(&Option<isize>, &Vec<&Tree>)> =
+            test.iter().filter(|corner| corner.1.len() == 2).collect();
 
-        let test: HashMap<Option<usize>, Vec<&Tree>> =
-            merge(possible_column_corner, possible_line_corner)
-                .into_group_map_by(|t| tree.distance(t));
+        for (_, corners) in test2 {
+            let new_corner = Tree::new(
+                corners.last().unwrap().x,
+                corners.first().unwrap().y,
+            );
 
-								println!("Group {test:?}");
+            if forest.contains(&new_corner) {
+                squares.push(
+                    Square::new(vec![
+                        tree,
+                        forest.iter().find(|t| *t == &new_corner).unwrap(),
+                        corners.first().unwrap(),
+                        corners.last().unwrap(),
+                    ])
+                    .unwrap(),
+                );
+            }
+        }
 
-        let test: Vec<(&Tree, &Tree)> = test.iter()
-            .filter(|data| data.0.is_some())
-            .map(|data| (data.1[0], data.1[1]))
-						.collect();
-
-						println!("Dist {test:?}");
+        fully_processed.insert(tree);
     }
 
-    vec![]
+    squares
 }
 
 fn count_square(input: &str) -> usize {
     let forest = parse(input);
-    println!("Forest: {forest:?}");
-    detect_square(&forest).len()
+    detect_square_v2(&forest).len()
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::hash::{DefaultHasher, Hash, Hasher};
 
     #[test]
     fn simple_parse() {
@@ -182,5 +217,42 @@ mod tests {
         assert_eq!(count_square(".#..#\n.....\n.....\n.#..#\n....."), 1);
         assert_eq!(count_square(".....\n.....\n.##..\n.##..\n....."), 1);
         assert_eq!(count_square("#.###\n.##.#\n##.##\n.#.#.\n.##.#"), 1);
+        assert_eq!(count_square("#..#\n.##.\n.##.\n#..#"), 2);
+        assert_eq!(count_square("#...#\n.....\n..#.#\n.....\n#.#.#"), 2);
+        assert_eq!(
+            count_square(
+                "#...#..\n.......\n..#...#\n.......\n#...#..\n.......\n..#...#"
+            ),
+            2
+        );
+        assert_eq!(count_square(".##..\n.##.#\n.....\n#.##.\n..##."), 2);
+        assert_eq!(count_square("#.#.#\n.....\n#.#.#\n.....\n#.#.#"), 5);
+        assert_eq!(count_square("#####\n#####\n#####\n#####\n#####"), 30);
+    }
+
+    #[test]
+    fn square_equal() {
+        let tree1 = Tree::new(0, 0);
+        let tree2 = Tree::new(1, 1);
+
+        assert_eq!(Square::new(vec![&tree1]), Square::new(vec![&tree1]));
+        assert_eq!(
+            Square::new(vec![&tree2, &tree1]),
+            Square::new(vec![&tree1, &tree2])
+        );
+    }
+
+    #[test]
+    fn square_hash() {
+        let tree1 = Tree::new(0, 0);
+        let tree2 = Tree::new(1, 1);
+
+        let mut hasher1 = DefaultHasher::new();
+        let mut hasher2 = DefaultHasher::new();
+
+        Square::new(vec![&tree2, &tree1]).hash(&mut hasher1);
+        Square::new(vec![&tree1, &tree2]).hash(&mut hasher2);
+
+        assert_eq!(hasher1.finish(), hasher2.finish());
     }
 }
