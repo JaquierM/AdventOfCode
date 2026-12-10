@@ -26,3 +26,4 @@ reqwest = { version = "0.12", features = ["blocking", "cookies"] }
 # atoi = "2.0.0"
 itertools = "0.14.0"
 # once_cell = "1.21.4"
+rstest = "0.29.1"

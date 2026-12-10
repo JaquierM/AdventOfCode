@@ -15,3 +15,6 @@ colored.workspace = true
 # atoi.workspace = true
 itertools.workspace = true
 # once_cell.workspace = true
+
+[dev-dependencies]
+rstest.workspace = true
