@@ -21,7 +21,7 @@ criterion = { version = "0.5", features = ["html_reports"] }
 reqwest = { version = "0.12", features = ["blocking", "cookies"] }
 
 # Optional utilities (uncomment in aoc-lib/Cargo.toml as needed)
-# regex = "1.13.2"
+regex = "1.13.2"
 # ahash = "0.8.15"
 # atoi = "2.0.0"
 itertools = "0.14.0"

@@ -90,6 +90,7 @@ dependencies = [
  "anyhow",
  "colored",
  "itertools 0.14.0",
+ "regex",
  "reqwest",
  "rstest",
 ]
