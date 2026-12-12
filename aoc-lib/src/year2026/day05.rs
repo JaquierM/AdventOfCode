@@ -1,11 +1,13 @@
 // Auto-generated day stub. Do not delete solve()
 // Add you code to solve(), or implement other fn and call from solve().
 
+use std::collections::{HashMap, HashSet};
+
 use crate::utils;
 use anyhow::Result;
 use regex::Regex;
 
-#[derive(Debug, PartialEq)]
+#[derive(Debug, PartialEq, PartialOrd, Hash, Eq)]
 enum Operation {
     Append(usize),
     Multiply(usize),
@@ -53,9 +55,23 @@ impl Operation {
     pub fn execute(&self, input: usize) -> usize {
         match self {
             Operation::Append(number) => {
-                format!("{input}{number}").parse().unwrap()
+                let result = format!("{input}{number}");
+
+                if result.len() > 4 {
+                    input
+                } else {
+                    result.parse().unwrap()
+                }
             }
-            Operation::Multiply(number) => input * number,
+            Operation::Multiply(number) => {
+                let result = input * number;
+
+                if result > 9999 {
+                    input
+                } else {
+                    result
+                }
+            }
             Operation::Divide(number) => input / number,
             Operation::Replace(source, target) => format!("{input}")
                 .replace(
@@ -68,7 +84,15 @@ impl Operation {
                 let data = format!("{input}");
                 data[..data.len() - 1].parse().unwrap_or(0)
             }
-            Operation::Octal => format!("{input:o}").parse().unwrap(),
+            Operation::Octal => {
+                let result = format!("{input:o}");
+
+                if result.len() > 4 {
+                    input
+                } else {
+                    result.parse().unwrap()
+                }
+            }
         }
     }
 }
@@ -88,13 +112,77 @@ pub fn solve() -> Result<()> {
 }
 
 // Rename _input variable in fn signature back to input after implementing the solution
-fn solve_part1(_input: &str) -> Result<impl std::fmt::Display> {
-    Ok(0)
+fn solve_part1(input: &str) -> Result<usize> {
+    let operations: Vec<Operation> = input
+        .trim()
+        .split(' ')
+        .map(|op| Operation::try_from(op).unwrap())
+        .collect();
+
+    let mut results: HashSet<usize> = HashSet::from([0]);
+    let mut computation: HashMap<(usize, &Operation), usize> = HashMap::new();
+
+    for _ in 0..3 {
+        let previous_size = results.len();
+
+        let mut temp_results: Vec<usize> = Vec::new();
+        for result in results.iter() {
+            for op in operations.iter() {
+                let result = computation
+                    .entry((*result, op))
+                    .or_insert_with(|| op.execute(*result))
+                    .to_owned();
+                temp_results.push(result);
+            }
+        }
+
+        temp_results.into_iter().for_each(|r| {
+            results.insert(r);
+        });
+
+        if previous_size == results.len() {
+            break;
+        }
+    }
+
+    Ok(results.into_iter().sum())
 }
 
 // Rename _input variable in fn signature back to input after implementing the solution
-fn solve_part2(_input: &str) -> Result<impl std::fmt::Display> {
-    Ok(0)
+fn solve_part2(input: &str) -> Result<usize> {
+    let operations: Vec<Operation> = input
+        .trim()
+        .split(' ')
+        .map(|op| Operation::try_from(op).unwrap())
+        .collect();
+
+    let mut results: HashSet<usize> = HashSet::from([0]);
+    let mut computation: HashMap<(usize, &Operation), usize> = HashMap::new();
+
+    loop {
+        let previous_size = results.len();
+
+        let mut temp_results: Vec<usize> = Vec::new();
+        for result in results.iter() {
+            for op in operations.iter() {
+                let result = computation
+                    .entry((*result, op))
+                    .or_insert_with(|| op.execute(*result))
+                    .to_owned();
+                temp_results.push(result);
+            }
+        }
+
+        temp_results.into_iter().for_each(|r| {
+            results.insert(r);
+        });
+
+        if previous_size == results.len() {
+            break;
+        }
+    }
+
+    Ok(results.into_iter().sum())
 }
 
 #[cfg(test)]
@@ -120,11 +208,25 @@ mod tests {
     #[case(Operation::Divide(5), 10, 2)]
     #[case(Operation::Octal, 123, 173)]
     #[case(Operation::Replace(1, 2), 10, 20)]
+    #[case(Operation::Append(1), 1111, 1111)]
+    #[case(Operation::Multiply(2), 6000, 6000)]
     fn executing(
         #[case] operation: Operation,
         #[case] data: usize,
         #[case] expected: usize,
     ) {
         assert_eq!(operation.execute(data), expected);
+    }
+
+    #[rstest]
+    #[case("[9] [*9] [/2] [1->9] [oct] [bksp]", 4268)]
+    fn example_part_1(#[case] input: &str, #[case] expected: usize) {
+        assert_eq!(solve_part1(input).unwrap(), expected);
+    }
+
+    #[rstest]
+    #[case("[9] [*9] [/2] [1->9] [oct] [bksp]", 35332647)]
+    fn example_part_2(#[case] input: &str, #[case] expected: usize) {
+        assert_eq!(solve_part2(input).unwrap(), expected);
     }
 }
